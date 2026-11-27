@@ -1,0 +1,166 @@
+<!-- Rosie 1400-N by Advanced Metal Research, sim kit 2026-11-27: https://advancedmetalresearch.com/assets/sim/1400n/
+     MuJoCo 3.1 or later. Units m, kg, rad. Zero pose = home (tool flange facing down); site tool0 = flange face,
+     z out of the flange. Position actuators: ctrl = joint target (rad), force limited to the drive peak torque at
+     the joint (motor peak x ratio), kp = output peak torque / 0.01 rad, critically damped (dampratio 1). Armature =
+     reflected motor + gearbox inertia;
+     joint damping is nominal.
+     Visual and collision meshes are the robot's real outside surfaces: one filled solid per link, structural parts' own CAD faces,
+     motors and gearboxes as plain envelopes of the same size. Inertials are the robot's real mass properties. -->
+<mujoco model="rosie_1400n">
+  <compiler angle="radian" meshdir="../meshes" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <visual><global offwidth="1280" offheight="960"/></visual>
+  <default>
+    <default class="rosie_1400n">
+      <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" rgba="0.82 0.83 0.85 1"/></default>
+      <default class="collision"><geom type="mesh" group="3" rgba="0.8 0.35 0.3 0.4"/></default>
+    </default>
+  </default>
+  <asset>
+    <mesh name="base_link" file="visual/base_link.stl"/>
+    <mesh name="base_link_c00" file="collision/base_link_c00.stl"/>
+    <mesh name="base_link_c01" file="collision/base_link_c01.stl"/>
+    <mesh name="base_link_c02" file="collision/base_link_c02.stl"/>
+    <mesh name="link_1" file="visual/link_1.stl"/>
+    <mesh name="link_1_c00" file="collision/link_1_c00.stl"/>
+    <mesh name="link_1_c01" file="collision/link_1_c01.stl"/>
+    <mesh name="link_1_c02" file="collision/link_1_c02.stl"/>
+    <mesh name="link_1_c03" file="collision/link_1_c03.stl"/>
+    <mesh name="link_1_c04" file="collision/link_1_c04.stl"/>
+    <mesh name="link_1_c05" file="collision/link_1_c05.stl"/>
+    <mesh name="link_1_c06" file="collision/link_1_c06.stl"/>
+    <mesh name="link_1_c07" file="collision/link_1_c07.stl"/>
+    <mesh name="link_1_c08" file="collision/link_1_c08.stl"/>
+    <mesh name="link_1_c09" file="collision/link_1_c09.stl"/>
+    <mesh name="link_2" file="visual/link_2.stl"/>
+    <mesh name="link_2_c00" file="collision/link_2_c00.stl"/>
+    <mesh name="link_2_c01" file="collision/link_2_c01.stl"/>
+    <mesh name="link_2_c02" file="collision/link_2_c02.stl"/>
+    <mesh name="link_3" file="visual/link_3.stl"/>
+    <mesh name="link_3_c00" file="collision/link_3_c00.stl"/>
+    <mesh name="link_3_c01" file="collision/link_3_c01.stl"/>
+    <mesh name="link_3_c02" file="collision/link_3_c02.stl"/>
+    <mesh name="link_3_c03" file="collision/link_3_c03.stl"/>
+    <mesh name="link_3_c04" file="collision/link_3_c04.stl"/>
+    <mesh name="link_3_c05" file="collision/link_3_c05.stl"/>
+    <mesh name="link_3_c06" file="collision/link_3_c06.stl"/>
+    <mesh name="link_3_c07" file="collision/link_3_c07.stl"/>
+    <mesh name="link_3_c08" file="collision/link_3_c08.stl"/>
+    <mesh name="link_3_c09" file="collision/link_3_c09.stl"/>
+    <mesh name="link_4" file="visual/link_4.stl"/>
+    <mesh name="link_4_c00" file="collision/link_4_c00.stl"/>
+    <mesh name="link_4_c01" file="collision/link_4_c01.stl"/>
+    <mesh name="link_4_c02" file="collision/link_4_c02.stl"/>
+    <mesh name="link_5" file="visual/link_5.stl"/>
+    <mesh name="link_5_c00" file="collision/link_5_c00.stl"/>
+    <mesh name="link_5_c01" file="collision/link_5_c01.stl"/>
+    <mesh name="link_5_c02" file="collision/link_5_c02.stl"/>
+    <mesh name="link_6" file="visual/link_6.stl"/>
+    <mesh name="link_6_c00" file="collision/link_6_c00.stl"/>
+    <mesh name="link_6_c01" file="collision/link_6_c01.stl"/>
+    <mesh name="link_6_c02" file="collision/link_6_c02.stl"/>
+    <mesh name="link_6_c03" file="collision/link_6_c03.stl"/>
+    <mesh name="link_6_c04" file="collision/link_6_c04.stl"/>
+    <mesh name="link_6_c05" file="collision/link_6_c05.stl"/>
+    <mesh name="link_6_c06" file="collision/link_6_c06.stl"/>
+    <mesh name="link_6_c07" file="collision/link_6_c07.stl"/>
+    <mesh name="link_6_c08" file="collision/link_6_c08.stl"/>
+    <mesh name="link_6_c09" file="collision/link_6_c09.stl"/>
+  </asset>
+  <worldbody>
+    <light name="key" pos="1.5 -1.5 3" dir="-0.4 0.4 -1" directional="true"/>
+    <geom name="floor" type="plane" size="3 3 0.05" rgba="0.92 0.92 0.92 1" contype="0" conaffinity="0"/>
+    <body name="base_link" pos="0 0 0" childclass="rosie_1400n">
+      <inertial pos="-0.0412 -0.0002 0.0723" mass="30.336" fullinertia="0.42488 0.47942 0.7416 -0.0005 0.04036 0.00013"/>
+      <geom class="visual" mesh="base_link" rgba="0.30 0.31 0.33 1"/>
+      <geom class="collision" mesh="base_link_c00"/>
+      <geom class="collision" mesh="base_link_c01"/>
+      <geom class="collision" mesh="base_link_c02"/>
+      <body name="link_1" pos="0 0 0" childclass="rosie_1400n">
+        <inertial pos="0.0613 0.0089 0.3101" mass="76.464" fullinertia="1.62284 1.68678 1.50301 0.10952 -0.38882 -0.05884"/>
+        <joint name="J1" axis="0 0 1" range="-2.9147 2.9147" armature="20.57" damping="5"/>
+        <geom class="visual" mesh="link_1"/>
+        <geom class="collision" mesh="link_1_c00"/>
+        <geom class="collision" mesh="link_1_c01"/>
+        <geom class="collision" mesh="link_1_c02"/>
+        <geom class="collision" mesh="link_1_c03"/>
+        <geom class="collision" mesh="link_1_c04"/>
+        <geom class="collision" mesh="link_1_c05"/>
+        <geom class="collision" mesh="link_1_c06"/>
+        <geom class="collision" mesh="link_1_c07"/>
+        <geom class="collision" mesh="link_1_c08"/>
+        <geom class="collision" mesh="link_1_c09"/>
+        <body name="link_2" pos="0.16 0 0.408" childclass="rosie_1400n">
+          <inertial pos="0.0031 -0.1563 0.2942" mass="26.551" fullinertia="1.5064 1.66209 0.23697 0.02015 -0.06479 -0.00864"/>
+          <joint name="J2" axis="0 1 0" range="-1.658063 2.356194" armature="11.71" damping="5"/>
+          <geom class="visual" mesh="link_2"/>
+          <geom class="collision" mesh="link_2_c00"/>
+          <geom class="collision" mesh="link_2_c01"/>
+          <geom class="collision" mesh="link_2_c02"/>
+          <body name="link_3" pos="0 0 0.6" childclass="rosie_1400n">
+            <inertial pos="0.0306 -0.0163 0.0467" mass="27.761" fullinertia="0.26692 0.26296 0.29944 -0.01716 -0.0506 -0.03309"/>
+            <joint name="J3" axis="0 1 0" range="-3.665191 1.256637" armature="3.85" damping="5"/>
+            <geom class="visual" mesh="link_3"/>
+            <geom class="collision" mesh="link_3_c00"/>
+            <geom class="collision" mesh="link_3_c01"/>
+            <geom class="collision" mesh="link_3_c02"/>
+            <geom class="collision" mesh="link_3_c03"/>
+            <geom class="collision" mesh="link_3_c04"/>
+            <geom class="collision" mesh="link_3_c05"/>
+            <geom class="collision" mesh="link_3_c06"/>
+            <geom class="collision" mesh="link_3_c07"/>
+            <geom class="collision" mesh="link_3_c08"/>
+            <geom class="collision" mesh="link_3_c09"/>
+            <body name="link_4" pos="0.1755 0 0.105" childclass="rosie_1400n">
+              <inertial pos="0.2891 -0.0403 -0.0014" mass="13.342" fullinertia="0.05032 0.37913 0.40146 0.07024 0.0011 -0.00006"/>
+              <joint name="J4" axis="1 0 0" range="-3.490659 3.490659" armature="0.92" damping="1"/>
+              <geom class="visual" mesh="link_4"/>
+              <geom class="collision" mesh="link_4_c00"/>
+              <geom class="collision" mesh="link_4_c01"/>
+              <geom class="collision" mesh="link_4_c02"/>
+              <body name="link_5" pos="0.4982 0 0" childclass="rosie_1400n">
+                <inertial pos="-0.0001 -0.0046 -0.0243" mass="3.978" fullinertia="0.01263 0.01249 0.00533 0.00003 0.00004 -0.00008"/>
+                <joint name="J5" axis="0 1 0" range="-2.356194 2.356194" armature="0.307" damping="1"/>
+                <geom class="visual" mesh="link_5"/>
+                <geom class="collision" mesh="link_5_c00"/>
+                <geom class="collision" mesh="link_5_c01"/>
+                <geom class="collision" mesh="link_5_c02"/>
+                <body name="link_6" pos="0 0 -0.11" childclass="rosie_1400n">
+                  <inertial pos="0 0 0.0114" mass="0.199" fullinertia="0.00011 0.00011 0.0002 0 0 0"/>
+                  <joint name="J6" axis="0 0 1" range="-6.283185 6.283185" armature="0.126" damping="0.5"/>
+                  <geom class="visual" mesh="link_6"/>
+                  <geom class="collision" mesh="link_6_c00"/>
+                  <geom class="collision" mesh="link_6_c01"/>
+                  <geom class="collision" mesh="link_6_c02"/>
+                  <geom class="collision" mesh="link_6_c03"/>
+                  <geom class="collision" mesh="link_6_c04"/>
+                  <geom class="collision" mesh="link_6_c05"/>
+                  <geom class="collision" mesh="link_6_c06"/>
+                  <geom class="collision" mesh="link_6_c07"/>
+                  <geom class="collision" mesh="link_6_c08"/>
+                  <geom class="collision" mesh="link_6_c09"/>
+                  <site name="tool0" pos="0 0 0" quat="0 1 0 0" size="0.006" rgba="0.85 0.1 0.1 1"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="base_link" body2="link_1"/>
+  </contact>
+  <actuator>
+    <position name="J1" joint="J1" kp="164880" dampratio="1" ctrlrange="-2.9147 2.9147" forcerange="-2124.7 2124.7"/>
+    <position name="J2" joint="J2" kp="250000" dampratio="1" ctrlrange="-1.658063 2.356194" forcerange="-3369.9 3369.9"/>
+    <position name="J3" joint="J3" kp="107450" dampratio="1" ctrlrange="-3.665191 1.256637" forcerange="-1343.1 1343.1"/>
+    <position name="J4" joint="J4" kp="24500" dampratio="1" ctrlrange="-3.490659 3.490659" forcerange="-361.3 361.3"/>
+    <position name="J5" joint="J5" kp="17800" dampratio="1" ctrlrange="-2.356194 2.356194" forcerange="-356.8 356.8"/>
+    <position name="J6" joint="J6" kp="7300" dampratio="1" ctrlrange="-6.283185 6.283185" forcerange="-111.5 111.5"/>
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0 0 0 0 0 0" ctrl="0 0 0 0 0 0"/>
+    <key name="work" qpos="0.523599 0.785398 -0.174533 0 -0.610865 0" ctrl="0.523599 0.785398 -0.174533 0 -0.610865 0"/>
+  </keyframe>
+</mujoco>

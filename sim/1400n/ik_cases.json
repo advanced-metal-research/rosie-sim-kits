@@ -1,0 +1,2473 @@
+{
+ "schema": "amr.rosie-sim-kit.ik-cases.v1",
+ "model": "rosie_1400n",
+ "name": "Rosie 1400-N",
+ "version": "2026-11-27",
+ "url": "https://advancedmetalresearch.com/assets/sim/1400n/ik_cases.json",
+ "description": "Inverse kinematics reference cases for the Rosie 1400-N, solved by RosieOS's IK. Each case gives a seed pose, the straight Cartesian move RosieOS resolved from it, the target pose of tool0 and the joint solution RosieOS reached, plus every other solution inside the joint limits. Self-contained: the kinematic chain below is all you need to check them.",
+ "units": {
+  "length": "m",
+  "angle": "rad (q_deg in degrees)"
+ },
+ "frames": {
+  "base": "base_link (the J1 frame)",
+  "tip": "tool0: the tool flange face, z out of the flange; link_6 turned 180 deg about x",
+  "target": "tool0 pose in base_link: xyz, quaternion (w, x, y, z), rotation matrix (columns = tool0 axes in base_link)"
+ },
+ "chain": {
+  "joints": [
+   {
+    "name": "J1",
+    "origin_xyz": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "lower": -2.9147,
+    "upper": 2.9147
+   },
+   {
+    "name": "J2",
+    "origin_xyz": [
+     0.16,
+     0.0,
+     0.408
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "lower": -1.658063,
+    "upper": 2.356194
+   },
+   {
+    "name": "J3",
+    "origin_xyz": [
+     0.0,
+     0.0,
+     0.6
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "lower": -3.665191,
+    "upper": 1.256637
+   },
+   {
+    "name": "J4",
+    "origin_xyz": [
+     0.1755,
+     0.0,
+     0.105
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "lower": -3.490659,
+    "upper": 3.490659
+   },
+   {
+    "name": "J5",
+    "origin_xyz": [
+     0.4982,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "lower": -2.356194,
+    "upper": 2.356194
+   },
+   {
+    "name": "J6",
+    "origin_xyz": [
+     0.0,
+     0.0,
+     -0.11
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "lower": -6.283185,
+    "upper": 6.283185
+   }
+  ],
+  "tool0_rpy": [
+   3.141592653589793,
+   0,
+   0
+  ],
+  "fk": "T = product over J1..J6 of Trans(origin_xyz) * Rot(axis, q); tool0 = T * RotX(pi). Link frames are parallel at q = 0, so every joint origin is a pure translation. Same as robot.json."
+ },
+ "solver": {
+  "name": "RosieOS Cartesian resolver: robot-v4-cartesiand --resolve-only, operation \"move\"",
+  "method": "A straight Cartesian move from seed_q: translate along a base or tool axis, or rotate about one keeping the TCP position fixed (tool axes frozen at the start pose). The line is cut into samples of at most 1 mm or 0.25 deg, and each sample is solved seeded from the previous one by damped least squares (lambda 0.02, finite-difference Jacobian, joint step at most 0.16 rad, at most 160 iterations, stopping under 5 um and 0.001 deg), polished by up to 4 Newton steps toward 1e-11, and each joint is put on the branch nearest its seed (no full-turn jumps). Every sample must stay inside the joint limits and away from singularities. expected.q is the last sample: the solution RosieOS reaches for the target.",
+  "provenance": "RosieOS has no robot description of the Rosie 1400-N. These cases come from RosieOS's own IK solver binary, given this kit's kinematic chain: the same solver, seed rule, tolerances and frames RosieOS uses for its robots.",
+  "source": {
+   "repo": "RosieOS",
+   "commit": "9be176fa",
+   "files": [
+    "motion-server/v1/src/robot_v4_cartesian_cli.hpp",
+    "motion-server/v1/src/cartesian_resolver.hpp",
+    "motion-server/v1/src/robot_v4_cartesian_nats_protocol.hpp"
+   ],
+   "functions": [
+    "resolve_cartesian_move",
+    "solve_cartesian_line_sample",
+    "cartesian_line_target",
+    "solve_spreadsheet_tcp_position_ik",
+    "urdf_forward_kinematics_j1_base"
+   ],
+   "build": "g++ 11.4 (Ubuntu 22.04) -std=c++20 -O2 motion-server/v1/src/robot_v4_cartesian_daemon.cpp -lpthread",
+   "note": "The binary was built from this commit, whose solver sources are those of the binary used for the other Rosie kits (commit 6d1fd9e4)."
+  },
+  "binary_sha256": "88a5704b336a19743b74e3d2ba4379f0936204d5c11f57f86eeba2315ff3f986",
+  "fk_check": "the binary's own forward kinematics on every seed equals the chain above within 2e-16 m"
+ },
+ "tolerance": {
+  "position_m": 1e-09,
+  "rotation": 1e-09,
+  "note": "expected.q and every all_solutions entry, as rounded here (12 decimals), reproduce the target with the chain above within these (m, and rotation-matrix entries); compare your own solver within 1e-6."
+ },
+ "branches": {
+  "shoulder": "front: J1 points the arm plane toward the wrist centre (cos(J1 - atan2(y_w, x_w)) > 0, wrist centre = J5 origin in base_link); back: the arm reaches over the J1 axis (J1 turned 180 deg from that).",
+  "elbow": "up: sin(J3 - J3_straight) > 0, where J3_straight = -atan2(Lf, a3) is the J3 angle at which the forearm lines up with the upper arm (Lf = J4 origin x + J5 origin x, the J3 to wrist centre distance along the forearm; a3 = J4 origin z, the elbow offset; from joints[].origin_xyz); down: the other side.",
+  "wrist": "nonflip: cos(J5) > 0; flip: cos(J5) < 0 (J4 + 180 deg, J5 -> 180 deg - J5, J6 + 180 deg). The wrist is singular at J5 = +/-90 deg, where the J4 and J6 axes line up.",
+  "turns": "Every solution inside the joint limits is listed, including angles 360 deg apart where a joint's range allows both."
+ },
+ "all_solutions_note": "Every solution inside the joint limits, from the closed form (this arm's wrist centre lies in the plane through the J1 axis and J4-J6 meet at it). rosieos = true marks the one RosieOS returned.",
+ "cases_note": "Seeds: home, work, then ten seeded poses away from singularities (|cos J5| >= 0.3, elbow at least 14 deg from straight, wrist centre at least 150 mm farther from the J1 axis than J2). Per seed, the first move RosieOS accepted from a fixed list.",
+ "cases": [
+  {
+   "id": "home",
+   "seed_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "x",
+    "amount": 0.1,
+    "unit": "m",
+    "samples": 100
+   },
+   "target": {
+    "xyz": [
+     0.9337,
+     0.0,
+     1.003
+    ],
+    "quat_wxyz": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     0.0,
+     0.169818173995,
+     -0.182642225084,
+     0.0,
+     0.01282405109,
+     0.0
+    ],
+    "q_deg": [
+     0.0,
+     9.729865,
+     -10.464629,
+     0.0,
+     0.734764,
+     0.0
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      0.0,
+      0.169818173995,
+      -0.182642225084,
+      0.0,
+      0.01282405109,
+      0.0
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      0.0,
+      1.493830839786,
+      -2.649726753617,
+      0.0,
+      1.15589591383,
+      0.0
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      0.0,
+      1.493830839786,
+      -2.649726753617,
+      -3.14159265359,
+      1.985696739759,
+      -3.14159265359
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      0.0,
+      1.493830839786,
+      -2.649726753617,
+      -3.14159265359,
+      1.985696739759,
+      3.14159265359
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      0.0,
+      1.493830839786,
+      -2.649726753617,
+      3.14159265359,
+      1.985696739759,
+      -3.14159265359
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      0.0,
+      1.493830839786,
+      -2.649726753617,
+      3.14159265359,
+      1.985696739759,
+      3.14159265359
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "seed_q": [
+    0.523598776,
+    0.785398163,
+    -0.174532925,
+    0.0,
+    -0.610865238,
+    0.0
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "z",
+    "amount": -0.08,
+    "unit": "m",
+    "samples": 80
+   },
+   "target": {
+    "xyz": [
+     1.036071506521,
+     0.598176163745,
+     0.341856588482
+    ],
+    "quat_wxyz": [
+     0.0,
+     -0.965925826237,
+     -0.258819045297,
+     -0.0
+    ],
+    "rotation": [
+     [
+      0.866025403584,
+      0.500000000348,
+      0.0
+     ],
+     [
+      0.500000000348,
+      -0.866025403584,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     0.523598776,
+     0.852576839311,
+     -0.157254585845,
+     0.0,
+     -0.695322253466,
+     0.0
+    ],
+    "q_deg": [
+     30.0,
+     48.849055,
+     -9.010024,
+     0.0,
+     -39.839031,
+     0.0
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      0.523598776,
+      0.852576839311,
+      -0.157254585845,
+      -0.0,
+      -0.695322253466,
+      -0.0
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      0.523598776,
+      2.204429838019,
+      -2.675114392856,
+      -0.0,
+      0.470684554837,
+      -0.0
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_1",
+   "seed_q": [
+    1.178563814,
+    -0.269671924,
+    -2.323510223,
+    1.805026421,
+    0.254745707,
+    -1.094644541
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "y",
+    "amount": 0.1,
+    "unit": "m",
+    "samples": 100
+   },
+   "target": {
+    "xyz": [
+     -0.332186731655,
+     -0.432152617436,
+     1.212399232032
+    ],
+    "quat_wxyz": [
+     0.565729724053,
+     -0.209416494329,
+     -0.785917087143,
+     -0.135753244388
+    ],
+    "rotation": [
+     [
+      -0.272189222452,
+      0.48276729342,
+      -0.832375376609
+     ],
+     [
+      0.175568711472,
+      0.875431577082,
+      0.450327859898
+     ],
+     [
+      0.946091250743,
+      -0.023564682298,
+      -0.323041871922
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     1.107512339497,
+     -0.102541812936,
+     -2.519901195886,
+     1.844109824339,
+     0.188194723554,
+     -1.107920434336
+    ],
+    "q_deg": [
+     63.455783,
+     -5.875213,
+     -144.379703,
+     105.65971,
+     10.782763,
+     -63.479165
+    ],
+    "branch": {
+     "shoulder": "back",
+     "elbow": "down",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -2.034080314092,
+      -0.40944789359,
+      0.125502514797,
+      -1.262269734944,
+      0.120432892493,
+      -1.335919405729
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -2.034080314092,
+      -0.40944789359,
+      0.125502514797,
+      -1.262269734944,
+      0.120432892493,
+      4.947265901451
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -2.034080314092,
+      1.256098559558,
+      -2.957871493498,
+      -1.647615883536,
+      0.321765534012,
+      -6.17005521576
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -2.034080314092,
+      1.256098559558,
+      -2.957871493498,
+      -1.647615883536,
+      0.321765534012,
+      0.113130091419
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.107512339497,
+      -1.284827236461,
+      -0.312467782815,
+      1.547214410625,
+      0.3296867253,
+      -0.052894772707
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.107512339497,
+      -1.284827236461,
+      -0.312467782815,
+      1.547214410625,
+      0.3296867253,
+      6.230290534472
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.107512339497,
+      -0.102541812936,
+      -2.519901195886,
+      1.844109824339,
+      0.188194723554,
+      -1.107920434336
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      1.107512339497,
+      -0.102541812936,
+      -2.519901195886,
+      1.844109824339,
+      0.188194723554,
+      5.175264872843
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_2",
+   "seed_q": [
+    -1.687112412,
+    0.437883659,
+    0.712298946,
+    -1.635312176,
+    -1.09853523,
+    1.241034432
+   ],
+   "move": {
+    "frame": "tool",
+    "axis": "rz",
+    "amount": 0.5,
+    "unit": "rad",
+    "samples": 115
+   },
+   "target": {
+    "xyz": [
+     -0.145724160423,
+     -0.816899821108,
+     0.291180973511
+    ],
+    "quat_wxyz": [
+     0.093446295702,
+     0.908426048928,
+     0.274290026223,
+     -0.301321895924
+    ],
+    "rotation": [
+     [
+      0.667940193103,
+      0.55465923954,
+      -0.496194544942
+     ],
+     [
+      0.442029579589,
+      -0.832065542668,
+      -0.335077279851
+     ],
+     [
+      -0.598720092536,
+      0.004478916914,
+      -0.800945809713
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -1.687112412,
+     0.437883659,
+     0.712298946,
+     -1.635312176,
+     -1.09853523,
+     0.741034432
+    ],
+    "q_deg": [
+     -96.664421,
+     25.088886,
+     40.811723,
+     -93.696486,
+     -62.941432,
+     42.458145
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -1.687112412,
+      0.437883659,
+      0.712298946,
+      -1.635312176,
+      -1.09853523,
+      -5.54215087518
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.687112412,
+      0.437883659,
+      0.712298946,
+      -1.635312176,
+      -1.09853523,
+      0.741034432
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      -1.687112412,
+      0.437883659,
+      0.712298946,
+      1.50628047759,
+      -2.04305742359,
+      -2.40055822159
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.687112412,
+      0.437883659,
+      0.712298946,
+      1.50628047759,
+      -2.04305742359,
+      3.88262708559
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.45448024159,
+      -0.799799332224,
+      -2.901800013473,
+      2.374860483492,
+      -0.857519135936,
+      -4.528536607224
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.45448024159,
+      -0.799799332224,
+      -2.901800013473,
+      2.374860483492,
+      -0.857519135936,
+      1.754648699956
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.45448024159,
+      -0.799799332224,
+      -2.901800013473,
+      -0.766732170098,
+      -2.284073517654,
+      -1.386943953634
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.45448024159,
+      -0.799799332224,
+      -2.901800013473,
+      -0.766732170098,
+      -2.284073517654,
+      4.896241353546
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_3",
+   "seed_q": [
+    -0.446704738,
+    1.434153717,
+    -2.030994001,
+    -2.43762513,
+    0.343755517,
+    1.997465919
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "rx",
+    "amount": 0.2,
+    "unit": "rad",
+    "samples": 46
+   },
+   "target": {
+    "xyz": [
+     1.033080873903,
+     -0.569167905288,
+     0.99967937037
+    ],
+    "quat_wxyz": [
+     0.271066267464,
+     0.571915865527,
+     0.012967278827,
+     -0.77412348568
+    ],
+    "rotation": [
+     [
+      -0.198870642803,
+      0.434509912626,
+      -0.878437022934
+     ],
+     [
+      -0.40484514265,
+      -0.852709856646,
+      -0.330130748114
+     ],
+     [
+      -0.892496990417,
+      0.289977647772,
+      0.345488184876
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -0.440730533231,
+     1.428852283111,
+     -2.03235095548,
+     -2.342726897097,
+     0.349172634932,
+     2.147563812381
+    ],
+    "q_deg": [
+     -25.251999,
+     81.867205,
+     -116.445132,
+     -134.228364,
+     20.006118,
+     123.046343
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "down",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -0.440730533231,
+      0.772061127388,
+      -0.800018023247,
+      -2.065963602808,
+      0.699384732279,
+      -4.670422479184
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.440730533231,
+      0.772061127388,
+      -0.800018023247,
+      -2.065963602808,
+      0.699384732279,
+      1.612762827996
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.440730533231,
+      1.428852283096,
+      -2.032350955454,
+      -2.342726897102,
+      0.349172634938,
+      -4.135621494805
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.440730533231,
+      1.428852283096,
+      -2.032350955454,
+      -2.342726897102,
+      0.349172634938,
+      2.147563812375
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    }
+   ]
+  },
+  {
+   "id": "random_4",
+   "seed_q": [
+    -0.484552366,
+    -0.935981602,
+    -2.863576105,
+    0.549930946,
+    0.550898492,
+    0.606230177
+   ],
+   "move": {
+    "frame": "tool",
+    "axis": "z",
+    "amount": 0.05,
+    "unit": "m",
+    "samples": 50
+   },
+   "target": {
+    "xyz": [
+     -0.671854855776,
+     0.434189917505,
+     0.411943805582
+    ],
+    "quat_wxyz": [
+     0.630464886126,
+     -0.064985931806,
+     0.21986384615,
+     0.741586640377
+    ],
+    "rotation": [
+     [
+      -0.196581712059,
+      -0.96366478738,
+      0.180847471774
+     ],
+     [
+      0.906512559731,
+      -0.108347833036,
+      0.408038878205
+     ],
+     [
+      -0.373618267132,
+      0.244153485823,
+      0.894873435647
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -0.512606150952,
+     -0.884700174019,
+     -2.872192743331,
+     0.53172215121,
+     0.502710785696,
+     0.609265581431
+    ],
+    "q_deg": [
+     -29.370169,
+     -50.689586,
+     -164.564522,
+     30.465435,
+     28.803206,
+     34.908346
+    ],
+    "branch": {
+     "shoulder": "back",
+     "elbow": "down",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      2.628986502638,
+      0.556864030177,
+      0.685565909398,
+      -2.207964658387,
+      0.985137797829,
+      -6.242307673924
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.628986502638,
+      0.556864030177,
+      0.685565909398,
+      -2.207964658387,
+      0.985137797829,
+      0.040877633256
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.628986502638,
+      0.556864030177,
+      0.685565909398,
+      0.933627995203,
+      2.156454855761,
+      -3.100715020334
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.628986502638,
+      0.556864030177,
+      0.685565909398,
+      0.933627995203,
+      2.156454855761,
+      3.182470286846
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.512606150952,
+      -0.884700174019,
+      -2.87219274333,
+      0.53172215121,
+      0.502710785696,
+      -5.673919725748
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.512606150952,
+      -0.884700174019,
+      -2.87219274333,
+      0.53172215121,
+      0.502710785696,
+      0.609265581431
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    }
+   ]
+  },
+  {
+   "id": "random_5",
+   "seed_q": [
+    -0.935278706,
+    0.406962066,
+    -0.515862176,
+    -0.489197572,
+    -0.277767783,
+    0.062853757
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "ry",
+    "amount": -0.2,
+    "unit": "rad",
+    "samples": 46
+   },
+   "target": {
+    "xyz": [
+     0.610528961018,
+     -0.911467354105,
+     1.047050672634
+    ],
+    "quat_wxyz": [
+     0.261271917725,
+     0.862460379497,
+     -0.411927252233,
+     0.134963023356
+    ],
+    "rotation": [
+     [
+      0.624201842388,
+      -0.781065964441,
+      0.017550474375
+     ],
+     [
+      -0.640017772704,
+      -0.524105847752,
+      -0.561863249354
+     ],
+     [
+      0.448050566992,
+      0.339483459898,
+      -0.82704393467
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -0.949225812906,
+     0.386073747383,
+     -0.489796864491,
+     -0.344915082484,
+     -0.388559091487,
+     0.007087103317
+    ],
+    "q_deg": [
+     -54.386633,
+     22.120396,
+     -28.063293,
+     -19.762179,
+     -22.262796,
+     0.406061
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -0.949225812906,
+      0.386073747383,
+      -0.489796864491,
+      -0.344915082484,
+      -0.388559091487,
+      -6.276098203862
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.949225812906,
+      0.386073747383,
+      -0.489796864491,
+      -0.344915082484,
+      -0.388559091487,
+      0.007087103317
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      -0.949225812906,
+      1.376208216432,
+      -2.342572114209,
+      -0.351118118852,
+      0.428076082255,
+      -5.989914332679
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.949225812906,
+      1.376208216432,
+      -2.342572114209,
+      -0.351118118852,
+      0.428076082255,
+      0.2932709745
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_6",
+   "seed_q": [
+    -0.823938346,
+    -1.032332658,
+    -2.909757049,
+    -0.815069068,
+    0.401355889,
+    1.780301437
+   ],
+   "move": {
+    "frame": "tool",
+    "axis": "x",
+    "amount": 0.06,
+    "unit": "m",
+    "samples": 60
+   },
+   "target": {
+    "xyz": [
+     -0.557964089929,
+     0.558711482146,
+     0.273916112599
+    ],
+    "quat_wxyz": [
+     0.808105410201,
+     -0.011162829425,
+     -0.373998811982,
+     0.454935078752
+    ],
+    "rotation": [
+     [
+      0.306317925515,
+      -0.726921226972,
+      -0.61461765211
+     ],
+     [
+      0.743620766746,
+      0.585818930721,
+      -0.322248872261
+     ],
+     [
+      0.594304201375,
+      -0.358331843667,
+      0.720000559751
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -0.880820964352,
+     -1.006143731178,
+     -2.881448350598,
+     -0.826407175109,
+     0.394000346676,
+     1.706965234504
+    ],
+    "q_deg": [
+     -50.467324,
+     -57.647789,
+     -165.094829,
+     -47.349643,
+     22.574557,
+     97.801904
+    ],
+    "branch": {
+     "shoulder": "back",
+     "elbow": "down",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      2.260771689239,
+      0.7516232202,
+      0.67504093453,
+      1.916509080735,
+      0.764313475949,
+      -3.88015289197
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.260771689239,
+      0.7516232202,
+      0.67504093453,
+      1.916509080735,
+      0.764313475949,
+      2.403032415209
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.880820964351,
+      -1.006143731179,
+      -2.881448350595,
+      -0.826407175108,
+      0.394000346674,
+      -4.576220072676
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.880820964351,
+      -1.006143731179,
+      -2.881448350595,
+      -0.826407175108,
+      0.394000346674,
+      1.706965234504
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    }
+   ]
+  },
+  {
+   "id": "random_7",
+   "seed_q": [
+    -0.410807437,
+    0.114236702,
+    0.297525111,
+    0.166500207,
+    -0.044981905,
+    -1.188379756
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "x",
+    "amount": 0.1,
+    "unit": "m",
+    "samples": 100
+   },
+   "target": {
+    "xyz": [
+     0.885605526594,
+     -0.322338235561,
+     0.729390885675
+    ],
+    "quat_wxyz": [
+     0.006061945807,
+     -0.669437716846,
+     0.715727869069,
+     0.198871851994
+    ],
+    "rotation": [
+     [
+      -0.103632792154,
+      -0.960681561883,
+      -0.257587229978
+     ],
+     [
+      -0.955859360326,
+      0.024606259497,
+      0.292792444012
+     ],
+     [
+      -0.274942044197,
+      0.276560063369,
+      -0.920826478595
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -0.37005867978,
+     0.26418095521,
+     0.122027171529,
+     0.180857135752,
+     -0.026302418683,
+     -1.229804575401
+    ],
+    "q_deg": [
+     -21.202801,
+     15.136454,
+     6.991642,
+     10.362351,
+     -1.507018,
+     -70.462612
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -0.37005867978,
+      0.264180955218,
+      0.122027171516,
+      0.180857135753,
+      -0.026302418677,
+      -1.229804575402
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      -0.37005867978,
+      0.264180955218,
+      0.122027171516,
+      0.180857135753,
+      -0.026302418677,
+      5.053380731778
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.37005867978,
+      1.925823246406,
+      -2.954396150217,
+      0.788283542294,
+      1.314437564683,
+      -2.00628566593
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.37005867978,
+      1.925823246406,
+      -2.954396150217,
+      0.788283542294,
+      1.314437564683,
+      4.27689964125
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.37005867978,
+      1.925823246406,
+      -2.954396150217,
+      -2.353309111296,
+      1.827155088907,
+      -5.14787831952
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -0.37005867978,
+      1.925823246406,
+      -2.954396150217,
+      -2.353309111296,
+      1.827155088907,
+      1.13530698766
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -1.559407408862,
+      -0.771641882515,
+      -2.703441235343,
+      1.133142666531,
+      -1.635946294712
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -1.559407408862,
+      -0.771641882515,
+      -2.703441235343,
+      1.133142666531,
+      4.647239012467
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -1.559407408862,
+      -0.771641882515,
+      0.438151418247,
+      2.008449987059,
+      -4.777538948302
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -1.559407408862,
+      -0.771641882515,
+      0.438151418247,
+      2.008449987059,
+      1.505646358877
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -0.872236800523,
+      -2.060727096185,
+      -2.928047292702,
+      0.557729376911,
+      -1.348884674088
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -0.872236800523,
+      -2.060727096185,
+      -2.928047292702,
+      0.557729376911,
+      4.934300633091
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -0.872236800523,
+      -2.060727096185,
+      3.355138014478,
+      0.557729376911,
+      -1.348884674088
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      2.77153397381,
+      -0.872236800523,
+      -2.060727096185,
+      3.355138014478,
+      0.557729376911,
+      4.934300633091
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_8",
+   "seed_q": [
+    1.409715355,
+    -0.204256302,
+    -0.352444922,
+    0.854708121,
+    0.917699361,
+    -1.090818277
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "z",
+    "amount": -0.08,
+    "unit": "m",
+    "samples": 80
+   },
+   "target": {
+    "xyz": [
+     0.031031444699,
+     0.505367370422,
+     1.277234496601
+    ],
+    "quat_wxyz": [
+     0.058375568436,
+     0.839688213449,
+     0.41722319389,
+     -0.342696372442
+    ],
+    "rotation": [
+     [
+      0.41696800559,
+      0.740684987659,
+      -0.526804927246
+     ],
+     [
+      0.660664605489,
+      -0.645034198979,
+      -0.383996303629
+     ],
+     [
+      -0.624227491679,
+      -0.187927196551,
+      -0.758302978649
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     1.409715355,
+     -0.291885797831,
+     -0.141175363036,
+     0.748250992113,
+     0.831511334199,
+     -0.952293731511
+    ],
+    "q_deg": [
+     80.77074,
+     -16.723824,
+     -8.088752,
+     42.871624,
+     47.64209,
+     -54.562412
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      1.409715355,
+      -0.291885797831,
+      -0.141175363036,
+      0.748250992113,
+      0.831511334199,
+      -0.952293731511
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      1.409715355,
+      -0.291885797831,
+      -0.141175363036,
+      0.748250992113,
+      0.831511334199,
+      5.330891575669
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      -0.291885797831,
+      -0.141175363036,
+      -2.393341661477,
+      2.310081319391,
+      -4.093886385101
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      -0.291885797831,
+      -0.141175363036,
+      -2.393341661477,
+      2.310081319391,
+      2.189298922079
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      1.077623231247,
+      -2.691193615665,
+      2.395089223594,
+      0.82978895037,
+      -2.893725888676
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      1.077623231247,
+      -2.691193615665,
+      2.395089223594,
+      0.82978895037,
+      3.389459418504
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      1.077623231247,
+      -2.691193615665,
+      -0.746503429996,
+      2.31180370322,
+      -6.035318542266
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.409715355,
+      1.077623231247,
+      -2.691193615665,
+      -0.746503429996,
+      2.31180370322,
+      0.247866764914
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -1.048718000923,
+      -0.657078452267,
+      -0.908791974362,
+      0.950641311144,
+      -2.685593037927
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -1.048718000923,
+      -0.657078452267,
+      -0.908791974362,
+      0.950641311144,
+      3.597592269253
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -1.048718000923,
+      -0.657078452267,
+      2.232800679228,
+      2.190951342446,
+      -5.827185691517
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -1.048718000923,
+      -0.657078452267,
+      2.232800679228,
+      2.190951342446,
+      0.455999615663
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -0.238691437785,
+      -2.175290526434,
+      -2.083428616827,
+      1.016890033807,
+      -1.337221451559
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -0.238691437785,
+      -2.175290526434,
+      -2.083428616827,
+      1.016890033807,
+      4.945963855621
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -0.238691437785,
+      -2.175290526434,
+      1.058164036763,
+      2.124702619782,
+      -4.478814105148
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.73187729859,
+      -0.238691437785,
+      -2.175290526434,
+      1.058164036763,
+      2.124702619782,
+      1.804371202031
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_9",
+   "seed_q": [
+    -1.627754297,
+    -0.442222339,
+    0.279042108,
+    -1.514086106,
+    -0.049570212,
+    1.521085686
+   ],
+   "move": {
+    "frame": "base",
+    "axis": "y",
+    "amount": 0.1,
+    "unit": "m",
+    "samples": 100
+   },
+   "target": {
+    "xyz": [
+     -0.14123661943,
+     -0.450164589037,
+     1.15807520563
+    ],
+    "quat_wxyz": [
+     0.074690080436,
+     0.719654994393,
+     -0.077465546904,
+     -0.685942541306
+    ],
+    "rotation": [
+     [
+      0.046963838139,
+      -0.009030728276,
+      -0.998855767293
+     ],
+     [
+      -0.213963142614,
+      -0.976840961855,
+      -0.001228350621
+     ],
+     [
+      -0.975712135576,
+      0.213776007048,
+      -0.047808443822
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -1.640373681296,
+     -0.600556676722,
+     0.363429477081,
+     -1.507578758085,
+     -0.057490498533,
+     1.595746875881
+    ],
+    "q_deg": [
+     -93.986489,
+     -34.409363,
+     20.822975,
+     -86.3779,
+     -3.293963,
+     91.429561
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -1.6403736813,
+      -0.60055667672,
+      0.363429477076,
+      -1.507578758082,
+      -0.057490498536,
+      -4.687438431294
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.6403736813,
+      -0.60055667672,
+      0.363429477076,
+      -1.507578758082,
+      -0.057490498536,
+      1.595746875885
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      -1.6403736813,
+      1.336306025089,
+      -3.195798455776,
+      -1.516520196581,
+      0.065996925017,
+      -3.068683629513
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.6403736813,
+      1.336306025089,
+      -3.195798455776,
+      -1.516520196581,
+      0.065996925017,
+      3.214501677667
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.50121897229,
+      -1.447684380324,
+      0.0085271607,
+      1.634722877144,
+      0.056700891106,
+      -3.225761956542
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.50121897229,
+      -1.447684380324,
+      0.0085271607,
+      1.634722877144,
+      0.056700891106,
+      3.057423350638
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.50121897229,
+      0.087185901981,
+      -2.8408961394,
+      1.641921121064,
+      -0.047352505489,
+      -4.536816532
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.50121897229,
+      0.087185901981,
+      -2.8408961394,
+      1.641921121064,
+      -0.047352505489,
+      1.74636877518
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  },
+  {
+   "id": "random_10",
+   "seed_q": [
+    -1.932401868,
+    -0.681292958,
+    0.353638245,
+    -0.529021819,
+    0.599313116,
+    2.919074819
+   ],
+   "move": {
+    "frame": "tool",
+    "axis": "rz",
+    "amount": 0.5,
+    "unit": "rad",
+    "samples": 115
+   },
+   "target": {
+    "xyz": [
+     -0.167644868273,
+     -0.313651756469,
+     1.096071583542
+    ],
+    "quat_wxyz": [
+     0.240504372288,
+     -0.956317544487,
+     -0.116983596257,
+     0.118022198007
+    ],
+    "rotation": [
+     [
+      0.944771197969,
+      0.16697722174,
+      -0.282003529958
+     ],
+     [
+      0.280516640331,
+      -0.856944970234,
+      0.432383779169
+     ],
+     [
+      -0.169463264415,
+      -0.487610423813,
+      -0.856456815375
+     ]
+    ]
+   },
+   "expected": {
+    "q": [
+     -1.932401868,
+     -0.681292958,
+     0.353638245,
+     -0.529021819,
+     0.599313116,
+     2.419074819
+    ],
+    "q_deg": [
+     -110.718471,
+     -39.035211,
+     20.261979,
+     -30.310717,
+     34.338112,
+     138.602777
+    ],
+    "branch": {
+     "shoulder": "front",
+     "elbow": "up",
+     "wrist": "nonflip"
+    }
+   },
+   "all_solutions": [
+    {
+     "q": [
+      -1.932401868,
+      -0.681292958,
+      0.353638245,
+      -0.529021819,
+      0.599313116,
+      -3.86411048818
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.932401868,
+      -0.681292958,
+      0.353638245,
+      -0.529021819,
+      0.599313116,
+      2.419074819
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": true
+    },
+    {
+     "q": [
+      -1.932401868,
+      1.244220446918,
+      -3.186007223701,
+      -2.530151264765,
+      0.758373548502,
+      -1.490317551462
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      -1.932401868,
+      1.244220446918,
+      -3.186007223701,
+      -2.530151264765,
+      0.758373548502,
+      4.792867755718
+     ],
+     "branch": {
+      "shoulder": "front",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      -1.400066601118,
+      0.050057760326,
+      0.710017651243,
+      0.877193450579,
+      -1.62508825449
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      -1.400066601118,
+      0.050057760326,
+      0.710017651243,
+      0.877193450579,
+      4.65809705269
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      -1.400066601118,
+      0.050057760326,
+      -2.431575002347,
+      2.264399203011,
+      -4.766680908079
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      -1.400066601118,
+      0.050057760326,
+      -2.431575002347,
+      2.264399203011,
+      1.5165043991
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "up",
+      "wrist": "flip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      0.181033485236,
+      -2.882426739027,
+      2.567956734192,
+      0.695233555337,
+      -3.790231680464
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    },
+    {
+     "q": [
+      1.20919078559,
+      0.181033485236,
+      -2.882426739027,
+      2.567956734192,
+      0.695233555337,
+      2.492953626716
+     ],
+     "branch": {
+      "shoulder": "back",
+      "elbow": "down",
+      "wrist": "nonflip"
+     },
+     "rosieos": false
+    }
+   ]
+  }
+ ]
+}

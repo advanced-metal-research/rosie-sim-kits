@@ -1,0 +1,750 @@
+{
+ "schema": "amr.rosie-sim-kit.robot.v1",
+ "model": "rosie_1400n",
+ "name": "Rosie 1400-N",
+ "manufacturer": "Advanced Metal Research",
+ "version": "2026-11-27",
+ "homepage": "https://advancedmetalresearch.com/rosie",
+ "kit": "https://advancedmetalresearch.com/assets/sim/1400n/",
+ "units": {
+  "length": "m",
+  "angle": "rad",
+  "mass": "kg",
+  "inertia": "kg m^2",
+  "torque": "N m",
+  "velocity": "rad/s"
+ },
+ "conventions": {
+  "frames": "Every link frame is parallel to base_link at the zero pose and sits on its joint. Joint axes: J1 z, J2 y, J3 y, J4 x, J5 y, J6 z; positive = right-hand rule.",
+  "zero_pose": "All joints 0 = home: upper arm vertical, forearm along +x, tool flange facing down (-z).",
+  "tool0": "On the tool flange face (ISO 9409 mounting face), z out of the flange (down at home), x along base +x at home. Add your tool's TCP as a fixed offset from tool0.",
+  "base": "base_footprint is the floor / mounting face under J1; base_link is the robot base frame, on the mounting face under J1 (the same place as base_footprint).",
+  "same_as": "RosieOS robot_description rosie_1400_v3 (the RosieOS simulator's model): joint names J1..J6, link names link_1..link_6, axes, signs and the tool-down zero pose. RosieOS has no robot description of the Rosie 1400-N yet; this kit uses the same conventions as the other Rosie kits."
+ },
+ "frames": {
+  "base_footprint": {
+   "parent": null,
+   "description": "floor / mounting face, on the J1 axis"
+  },
+  "base_link": {
+   "parent": "base_footprint",
+   "xyz": [
+    0,
+    0,
+    0.0
+   ],
+   "rpy": [
+    0,
+    0,
+    0
+   ]
+  },
+  "tool0": {
+   "parent": "link_6",
+   "xyz": [
+    0,
+    0,
+    0
+   ],
+   "rpy": [
+    3.141592653589793,
+    0,
+    0
+   ]
+  }
+ },
+ "joints": [
+  {
+   "name": "J1",
+   "role": "base",
+   "type": "revolute",
+   "parent": "base_link",
+   "child": "link_1",
+   "origin_xyz": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lower": -2.9147,
+   "upper": 2.9147,
+   "lower_deg": -167.0,
+   "upper_deg": 167.0,
+   "max_velocity": 4.1888,
+   "max_velocity_deg_s": 240,
+   "effort_peak": 1648.8,
+   "effort_continuous": 549.0,
+   "drive_peak_torque_at_joint": 2124.7,
+   "armature": 20.57,
+   "damping": 5.0,
+   "derived_max_acceleration": 15.0,
+   "derived_max_acceleration_deg_s2": 861
+  },
+  {
+   "name": "J2",
+   "role": "shoulder",
+   "type": "revolute",
+   "parent": "link_1",
+   "child": "link_2",
+   "origin_xyz": [
+    0.16,
+    0.0,
+    0.408
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "lower": -1.658063,
+   "upper": 2.356194,
+   "lower_deg": -95.0,
+   "upper_deg": 135.0,
+   "max_velocity": 4.4506,
+   "max_velocity_deg_s": 255,
+   "effort_peak": 2500.0,
+   "effort_continuous": 897.9,
+   "drive_peak_torque_at_joint": 3369.9,
+   "armature": 11.71,
+   "damping": 5.0,
+   "derived_max_acceleration": 24.6,
+   "derived_max_acceleration_deg_s2": 1407
+  },
+  {
+   "name": "J3",
+   "role": "elbow",
+   "type": "revolute",
+   "parent": "link_2",
+   "child": "link_3",
+   "origin_xyz": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "lower": -3.665191,
+   "upper": 1.256637,
+   "lower_deg": -210.0,
+   "upper_deg": 72.0,
+   "max_velocity": 6.0563,
+   "max_velocity_deg_s": 347,
+   "effort_peak": 1074.5,
+   "effort_continuous": 307.8,
+   "drive_peak_torque_at_joint": 1343.1,
+   "armature": 3.85,
+   "damping": 5.0,
+   "derived_max_acceleration": 49.6,
+   "derived_max_acceleration_deg_s2": 2839
+  },
+  {
+   "name": "J4",
+   "role": "forearm roll",
+   "type": "revolute",
+   "parent": "link_3",
+   "child": "link_4",
+   "origin_xyz": [
+    0.1755,
+    0.0,
+    0.105
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "lower": -3.490659,
+   "upper": 3.490659,
+   "lower_deg": -200.0,
+   "upper_deg": 200.0,
+   "max_velocity": 8.3776,
+   "max_velocity_deg_s": 480,
+   "effort_peak": 245.0,
+   "effort_continuous": 74.8,
+   "drive_peak_torque_at_joint": 361.3,
+   "armature": 0.92,
+   "damping": 1.0,
+   "derived_max_acceleration": 141.3,
+   "derived_max_acceleration_deg_s2": 8094
+  },
+  {
+   "name": "J5",
+   "role": "wrist bend",
+   "type": "revolute",
+   "parent": "link_4",
+   "child": "link_5",
+   "origin_xyz": [
+    0.4982,
+    0.0,
+    0.0
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "lower": -2.356194,
+   "upper": 2.356194,
+   "lower_deg": -135.0,
+   "upper_deg": 135.0,
+   "max_velocity": 7.3304,
+   "max_velocity_deg_s": 420,
+   "effort_peak": 178.0,
+   "effort_continuous": 76.2,
+   "drive_peak_torque_at_joint": 356.8,
+   "armature": 0.307,
+   "damping": 1.0,
+   "derived_max_acceleration": 162.8,
+   "derived_max_acceleration_deg_s2": 9331
+  },
+  {
+   "name": "J6",
+   "role": "flange roll",
+   "type": "revolute",
+   "parent": "link_5",
+   "child": "link_6",
+   "origin_xyz": [
+    0.0,
+    0.0,
+    -0.11
+   ],
+   "origin_rpy": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "lower": -6.283185,
+   "upper": 6.283185,
+   "lower_deg": -360.0,
+   "upper_deg": 360.0,
+   "max_velocity": 13.6136,
+   "max_velocity_deg_s": 780,
+   "effort_peak": 73.0,
+   "effort_continuous": 23.9,
+   "drive_peak_torque_at_joint": 111.5,
+   "armature": 0.126,
+   "damping": 0.5,
+   "derived_max_acceleration": 386.9,
+   "derived_max_acceleration_deg_s2": 22165
+  }
+ ],
+ "links": [
+  {
+   "name": "base_link",
+   "role": "base",
+   "mass": 30.336,
+   "com": [
+    -0.0412,
+    -0.0002,
+    0.0723
+   ],
+   "inertia": {
+    "ixx": 0.42488,
+    "iyy": 0.47942,
+    "izz": 0.7416,
+    "ixy": -0.0005,
+    "ixz": 0.04036,
+    "iyz": 0.00013
+   },
+   "visual": "meshes/visual/base_link.stl",
+   "collision": [
+    "meshes/collision/base_link_c00.stl",
+    "meshes/collision/base_link_c01.stl",
+    "meshes/collision/base_link_c02.stl"
+   ],
+   "visual_triangles": 13658,
+   "collision_hulls": 3
+  },
+  {
+   "name": "link_1",
+   "role": "turret (J1)",
+   "mass": 76.464,
+   "com": [
+    0.0613,
+    0.0089,
+    0.3101
+   ],
+   "inertia": {
+    "ixx": 1.62284,
+    "iyy": 1.68678,
+    "izz": 1.50301,
+    "ixy": 0.10952,
+    "ixz": -0.38882,
+    "iyz": -0.05884
+   },
+   "visual": "meshes/visual/link_1.stl",
+   "collision": [
+    "meshes/collision/link_1_c00.stl",
+    "meshes/collision/link_1_c01.stl",
+    "meshes/collision/link_1_c02.stl",
+    "meshes/collision/link_1_c03.stl",
+    "meshes/collision/link_1_c04.stl",
+    "meshes/collision/link_1_c05.stl",
+    "meshes/collision/link_1_c06.stl",
+    "meshes/collision/link_1_c07.stl",
+    "meshes/collision/link_1_c08.stl",
+    "meshes/collision/link_1_c09.stl"
+   ],
+   "visual_triangles": 21052,
+   "collision_hulls": 10
+  },
+  {
+   "name": "link_2",
+   "role": "upper arm (J2)",
+   "mass": 26.551,
+   "com": [
+    0.0031,
+    -0.1563,
+    0.2942
+   ],
+   "inertia": {
+    "ixx": 1.5064,
+    "iyy": 1.66209,
+    "izz": 0.23697,
+    "ixy": 0.02015,
+    "ixz": -0.06479,
+    "iyz": -0.00864
+   },
+   "visual": "meshes/visual/link_2.stl",
+   "collision": [
+    "meshes/collision/link_2_c00.stl",
+    "meshes/collision/link_2_c01.stl",
+    "meshes/collision/link_2_c02.stl"
+   ],
+   "visual_triangles": 13712,
+   "collision_hulls": 3
+  },
+  {
+   "name": "link_3",
+   "role": "elbow (J3)",
+   "mass": 27.761,
+   "com": [
+    0.0306,
+    -0.0163,
+    0.0467
+   ],
+   "inertia": {
+    "ixx": 0.26692,
+    "iyy": 0.26296,
+    "izz": 0.29944,
+    "ixy": -0.01716,
+    "ixz": -0.0506,
+    "iyz": -0.03309
+   },
+   "visual": "meshes/visual/link_3.stl",
+   "collision": [
+    "meshes/collision/link_3_c00.stl",
+    "meshes/collision/link_3_c01.stl",
+    "meshes/collision/link_3_c02.stl",
+    "meshes/collision/link_3_c03.stl",
+    "meshes/collision/link_3_c04.stl",
+    "meshes/collision/link_3_c05.stl",
+    "meshes/collision/link_3_c06.stl",
+    "meshes/collision/link_3_c07.stl",
+    "meshes/collision/link_3_c08.stl",
+    "meshes/collision/link_3_c09.stl"
+   ],
+   "visual_triangles": 10270,
+   "collision_hulls": 10
+  },
+  {
+   "name": "link_4",
+   "role": "forearm (J4)",
+   "mass": 13.342,
+   "com": [
+    0.2891,
+    -0.0403,
+    -0.0014
+   ],
+   "inertia": {
+    "ixx": 0.05032,
+    "iyy": 0.37913,
+    "izz": 0.40146,
+    "ixy": 0.07024,
+    "ixz": 0.0011,
+    "iyz": -6e-05
+   },
+   "visual": "meshes/visual/link_4.stl",
+   "collision": [
+    "meshes/collision/link_4_c00.stl",
+    "meshes/collision/link_4_c01.stl",
+    "meshes/collision/link_4_c02.stl"
+   ],
+   "visual_triangles": 6446,
+   "collision_hulls": 3
+  },
+  {
+   "name": "link_5",
+   "role": "wrist (J5)",
+   "mass": 3.978,
+   "com": [
+    -0.0001,
+    -0.0046,
+    -0.0243
+   ],
+   "inertia": {
+    "ixx": 0.01263,
+    "iyy": 0.01249,
+    "izz": 0.00533,
+    "ixy": 3e-05,
+    "ixz": 4e-05,
+    "iyz": -8e-05
+   },
+   "visual": "meshes/visual/link_5.stl",
+   "collision": [
+    "meshes/collision/link_5_c00.stl",
+    "meshes/collision/link_5_c01.stl",
+    "meshes/collision/link_5_c02.stl"
+   ],
+   "visual_triangles": 910,
+   "collision_hulls": 3
+  },
+  {
+   "name": "link_6",
+   "role": "tool flange (J6)",
+   "mass": 0.199,
+   "com": [
+    0.0,
+    0.0,
+    0.0114
+   ],
+   "inertia": {
+    "ixx": 0.00011,
+    "iyy": 0.00011,
+    "izz": 0.0002,
+    "ixy": -0.0,
+    "ixz": -0.0,
+    "iyz": -0.0
+   },
+   "visual": "meshes/visual/link_6.stl",
+   "collision": [
+    "meshes/collision/link_6_c00.stl",
+    "meshes/collision/link_6_c01.stl",
+    "meshes/collision/link_6_c02.stl",
+    "meshes/collision/link_6_c03.stl",
+    "meshes/collision/link_6_c04.stl",
+    "meshes/collision/link_6_c05.stl",
+    "meshes/collision/link_6_c06.stl",
+    "meshes/collision/link_6_c07.stl",
+    "meshes/collision/link_6_c08.stl",
+    "meshes/collision/link_6_c09.stl"
+   ],
+   "visual_triangles": 7184,
+   "collision_hulls": 10
+  }
+ ],
+ "home": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "poses": {
+  "home": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "work": [
+   0.523599,
+   0.785398,
+   -0.174533,
+   0.0,
+   -0.610865,
+   0.0
+  ],
+  "stretched": [
+   0.0,
+   1.570796,
+   -1.570796,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "reach": {
+  "wrist_centre_published_m": 1.442,
+  "tool_flange_published_m": null,
+  "wrist_centre_geometric_m": 1.4337,
+  "definition": "horizontal distance from the J1 axis to the wrist centre (J5) at J2 = 90 deg, J3 = -90 deg"
+ },
+ "payload": {
+  "rated_kg": 15,
+  "peak_kg": null,
+  "rule": "with the load's centre of gravity 100 mm out along the J6 axis and 50 mm off it"
+ },
+ "repeatability_mm": 0.05,
+ "mass": {
+  "published_kg": 178.6,
+  "model_kg": 178.63,
+  "moving_kg": 148.29
+ },
+ "height_at_home_m": null,
+ "fk_reference": [
+  {
+   "pose": "home",
+   "q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wrist_centre": [
+    0.8337,
+    0.0,
+    1.113
+   ],
+   "tool0_xyz": [
+    0.8337,
+    0.0,
+    1.003
+   ],
+   "tool0_rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "pose": "work",
+   "q": [
+    0.523599,
+    0.785398,
+    -0.174533,
+    0.0,
+    -0.610865,
+    0.0
+   ],
+   "wrist_centre": [
+    1.036071,
+    0.598176,
+    0.531857
+   ],
+   "tool0_xyz": [
+    1.036071,
+    0.598176,
+    0.421857
+   ],
+   "tool0_rotation": [
+    [
+     0.866025,
+     0.5,
+     -0.0
+    ],
+    [
+     0.5,
+     -0.866025,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "pose": "stretched",
+   "q": [
+    0.0,
+    1.570796,
+    -1.570796,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wrist_centre": [
+    1.4337,
+    0.0,
+    0.513
+   ],
+   "tool0_xyz": [
+    1.4337,
+    0.0,
+    0.403
+   ],
+   "tool0_rotation": [
+    [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   ]
+  }
+ ],
+ "ik_reference": {
+  "file": "ik_cases.json",
+  "cases": 12,
+  "all_solutions": 90,
+  "solver": "RosieOS Cartesian resolver: robot-v4-cartesiand --resolve-only, operation \"move\"",
+  "source": "RosieOS 9be176fa motion-server/v1/src/robot_v4_cartesian_cli.hpp, motion-server/v1/src/cartesian_resolver.hpp, motion-server/v1/src/robot_v4_cartesian_nats_protocol.hpp",
+  "branches": {
+   "shoulder": "front: J1 points the arm plane toward the wrist centre (cos(J1 - atan2(y_w, x_w)) > 0, wrist centre = J5 origin in base_link); back: the arm reaches over the J1 axis (J1 turned 180 deg from that).",
+   "elbow": "up: sin(J3 - J3_straight) > 0, where J3_straight = -atan2(Lf, a3) is the J3 angle at which the forearm lines up with the upper arm (Lf = J4 origin x + J5 origin x, the J3 to wrist centre distance along the forearm; a3 = J4 origin z, the elbow offset; from joints[].origin_xyz); down: the other side.",
+   "wrist": "nonflip: cos(J5) > 0; flip: cos(J5) < 0 (J4 + 180 deg, J5 -> 180 deg - J5, J6 + 180 deg). The wrist is singular at J5 = +/-90 deg, where the J4 and J6 axes line up.",
+   "turns": "Every solution inside the joint limits is listed, including angles 360 deg apart where a joint's range allows both."
+  }
+ },
+ "motion": {
+  "profile": {
+   "rosieos_programs": "RosieOS's planner outputs each program as joint-space cubic splines: free-space moves as clamped cubic B-splines (acceleration continuous), weld moves as cubic Hermite curves through the weld path. It optimises them inside each joint's velocity and acceleration settings with a jerk bound of 2 x the acceleration setting / 0.2 s. The real-time core plays them as planned, without further smoothing.",
+   "rosieos_jog_and_moves": "Jog, stop ramps, Move-to and Cartesian steps are jerk-limited (double-S, every joint on one shared progress) where the cell sets a machine jog jerk, and acceleration-limited otherwise (the local simulator). A single-joint move by an angle is a trapezoid, or a triangle when it is too short to reach speed.",
+   "benchmark": "Trapezoid: constant acceleration, cruise, constant deceleration (unlimited jerk); see benchmarks."
+  },
+  "rosieos_settings": [],
+  "rosieos_settings_note": "RosieOS's robot descriptions cover the Rosie 1400; there are no RosieOS acceleration or jerk settings for this model. Use derived_max_acceleration.",
+  "jerk": "No RosieOS robot description states a per-joint jerk limit. The planner bounds jerk at 2 x the acceleration setting / 0.2 s as a smoothness backstop (planner_jerk_bound_rad_s3, for the settings above); jog, stop ramps, Move-to and Cartesian steps are jerk-limited by the cell's machine-level jog jerk where one is set.",
+  "derived_max_acceleration": {
+   "method": "Peak-torque acceleration of one joint from standstill with the others held, from this file's own data: (effort_peak - |gravity torque|) / (armature + inertia about the joint axis of every link it moves, plus the payload), the weaker direction against gravity. Conservative: effort_peak is the torque the gearbox passes to the arm, while the motor accelerates its own rotor (most of armature) ahead of the gearbox with its own torque, up to drive_peak_torque_at_joint (the MuJoCo force limit). Torque falling with speed and friction are not included.",
+   "payload": {
+    "com_link6_m": [
+     0.05,
+     0.0,
+     -0.1
+    ],
+    "cube_m": 0.1,
+    "note": "payload as in benchmarks (CoM 100 mm out along the tool axis, 50 mm off it)"
+   },
+   "stretched_rated": {
+    "pose": "stretched",
+    "payload_kg": 15,
+    "rad_s2": [
+     15.0,
+     24.6,
+     49.6,
+     141.3,
+     162.8,
+     386.9
+    ],
+    "note": "joints[].derived_max_acceleration"
+   },
+   "work_1kg": {
+    "pose": "work",
+    "payload_kg": 1.0,
+    "rad_s2": [
+     27.0,
+     48.2,
+     94.0,
+     234.1,
+     477.0,
+     560.0
+    ]
+   }
+  }
+ },
+ "benchmarks": null,
+ "simulation": {
+  "armature": "reflected motor rotor + gearbox input inertia at the joint (kg m^2)",
+  "damping": "nominal viscous damping (N m s/rad), not identified on hardware",
+  "effort": "effort_peak = peak output torque the gearbox passes to the arm (URDF effort); effort_continuous = rated continuous output torque",
+  "drive_peak_torque_at_joint": "N m at the joint: the torque the drive can deliver, motor peak torque x total gear ratio, on the motor side, so it covers accelerating the motor's own rotor (armature) as well as the arm. MuJoCo forcerange. No gearbox efficiency, drag or speed derating applied.",
+  "max_velocity": "maximum joint speed"
+ },
+ "geometry": {
+  "method": "Per link, the structural parts and the motors and gearboxes fused into one solid; fasteners, cables and cable guides, belts and pulleys, hard stops, seals, bearings, inserts and pins are left out. The structural parts (housings, arm, covers, base, flange) keep their original CAD surfaces (the same planes, cylinders, cones, tori and B-splines), so faces, edges and axes can be picked and dimensioned. Motors and gearboxes are plain envelopes of the same outer size and position: stepped boxes and cylinders, without connectors or detail. Every hole, counterbore, opening and pocket is capped flush with the surfaces around it, joint seats and the gaps round the motors are filled, and everything inside is solid (no internal parts or voids). The base mounting face with its anchor holes, locating-pin bushes and levelling-screw holes, and the tool flange, are unchanged. Visual meshes are this solid, tessellated; collision meshes are convex decompositions of it.",
+  "fidelity": {
+   "exterior_kept_exact_pct": 34.55,
+   "exterior_capped_pct": 65.45,
+   "exterior_lost_pct": 0.0,
+   "surface_on_original_pct": 42.84,
+   "surface_on_envelope_pct": 55.04,
+   "bounding_box_max_deviation_mm": 0.8,
+   "step_faces": 1179,
+   "step_face_types": {
+    "bspline": 31,
+    "cone": 34,
+    "cylinder": 364,
+    "extrusion": 14,
+    "plane": 696,
+    "torus": 40
+   }
+  }
+ },
+ "notes": [
+  "Published reach is 1,442 mm, the farthest the wrist centre gets from the J1 axis (the 673.7 mm forearm and its 105 mm offset in line); at J2 = 90 deg, J3 = -90 deg the wrist centre is 1,433.7 mm from the J1 axis.",
+  "J3 and J2 share a software zone near the ends of travel: J3 minus is limited to -183.8 deg at J2 = -95 deg (-210 deg from J2 = -55 deg), and J3 plus to +51 deg at J2 = +135 deg (+72 deg up to J2 = +80 deg). Not a joint limit."
+ ],
+ "files": {
+  "urdf": "urdf/rosie_1400n.urdf",
+  "mjcf": "mjcf/rosie_1400n.xml",
+  "srdf": "srdf/rosie_1400n.srdf",
+  "step": "step/rosie_1400n.step",
+  "glb": "glb/rosie_1400n.glb",
+  "ik_cases": "ik_cases.json",
+  "readme": "README.md",
+  "license": "LICENSE.txt",
+  "ros2_launch": "launch/display.launch.py",
+  "examples": [
+   "examples/pybullet_demo.py",
+   "examples/mujoco_demo.py",
+   "examples/fk_ik.py"
+  ]
+ },
+ "license": "Free to use for simulation and integration. See LICENSE.txt."
+}
