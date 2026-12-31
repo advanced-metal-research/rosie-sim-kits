@@ -41,4 +41,4 @@ Units are metres, kilograms and radians; the STEP is in millimetres. URDF and MJ
 
 Free to use for simulation and integration, including commercial work. See each kit's `LICENSE.txt` (for example [sim/1000/LICENSE.txt](https://raw.githubusercontent.com/advanced-metal-research/rosie-sim-kits/main/sim/1000/LICENSE.txt)).
 
-Contact: generalcontact@advancedmetalresearch.com
+Contact: inbound@advancedmetalresearch.com
