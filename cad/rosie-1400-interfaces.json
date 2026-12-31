@@ -12,7 +12,7 @@
     "cad": "Rosie 1400 robot STEP (rosie-1430-clean.step, Autodesk Fusion export 2026-09-26)",
     "method": "Interface solids extracted unchanged from the B-rep and moved into the interface frames. Dimensions measured from their faces with Open CASCADE."
   },
-  "contact": "generalcontact@advancedmetalresearch.com",
+  "contact": "inbound@advancedmetalresearch.com",
   "page": "/docs/reference/mechanical-interfaces",
   "docs": "/docs/reference/mechanical-interfaces",
   "interfaces": {
