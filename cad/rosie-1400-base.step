@@ -5,7 +5,7 @@ FILE_DESCRIPTION((
 centre on J1 axis, Z up, X robot forward. mm.'),'2;1');
 FILE_NAME('rosie-1400-base.step','2026-09-29T22:05:40',(
     'Advanced Metal Research'),(
-    'Advanced Metal Research, Hawthorne, California'),
+    'Advanced Metal Research'),
   'Open CASCADE STEP processor 7.9',
   'Autodesk Fusion via Open CASCADE (interface extract)',
   'Reference only - confirm with AMR before machining');
